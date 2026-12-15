@@ -4,10 +4,13 @@ import com.dayssky.mma.MMAClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.BoundedDiscrete;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 public class ViewModel {
 
@@ -66,8 +69,33 @@ public class ViewModel {
             return originalDuration;
         }
 
-        float swingSpeed = Mth.clamp(MMAClient.config().features.viewModel.swingSpeed, 0.01F, 5F);
+        Config config = MMAClient.config().features.viewModel;
+        if (config.syncSwingSpeed) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null
+                    && mc.player.swingingArm == InteractionHand.MAIN_HAND
+                    && !isMining(mc)
+                    && mc.player.getAttackStrengthScale(-1.0F) < 1.0F) {
+                return Mth.clamp(Math.round(mc.player.getCurrentItemAttackStrengthDelay()), 2, 200);
+            }
+        }
+
+        float swingSpeed = Mth.clamp(config.swingSpeed, 0.01F, 5F);
         return Math.max(1, Math.round(originalDuration / swingSpeed));
+    }
+
+    private static boolean isMining(Minecraft mc) {
+        if (mc.gameMode == null) {
+            return false;
+        }
+        if (mc.gameMode.isDestroying() || mc.gameMode.destroyDelay > 0) {
+            return true;
+        }
+        return mc.options.keyAttack.isDown()
+                && mc.level != null
+                && mc.hitResult instanceof BlockHitResult blockHit
+                && blockHit.getType() == HitResult.Type.BLOCK
+                && !mc.player.blockActionRestricted(mc.level, blockHit.getBlockPos(), mc.gameMode.getPlayerMode());
     }
 
     private static void applyTransform(PoseStack poseStack, int posX, int posY, int posZ, int rotX, int rotY, int rotZ, float scale) {
@@ -110,5 +138,7 @@ public class ViewModel {
         public boolean hideEmptyHand = false;
         public boolean removeSwing = false;
         public float swingSpeed = 1.0F;
+        public boolean syncSwingSpeed = false;
+        public boolean staticCrossbow = false;
     }
 }

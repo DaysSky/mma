@@ -70,6 +70,8 @@
   "text.autoconfig.mma.option.features.viewModel.hideEmptyHand": "Hide empty hand",
   "text.autoconfig.mma.option.features.viewModel.removeSwing": "Remove Swing",
   "text.autoconfig.mma.option.features.viewModel.swingSpeed": "Swing speed",
+  "text.autoconfig.mma.option.features.viewModel.syncSwingSpeed": "Sync swing speed",
+  "text.autoconfig.mma.option.features.viewModel.staticCrossbow": "Static crossbow",
   // Chat appearance
   "text.autoconfig.mma.option.appearance.bracketColor": "Tag bracket color",
   "text.autoconfig.mma.option.appearance.tagColor": "Tag text color",

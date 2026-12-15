@@ -1,8 +1,10 @@
 package com.dayssky.mma.mixin;
 
+import com.dayssky.mma.MMAClient;
 import com.dayssky.mma.features.ViewModel;
 import com.dayssky.mma.util.SafeExceptionLogger;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -187,6 +189,37 @@ public class ItemInHandRendererMixin {
             return;
         }
         original.call(instance, poseStack, multiBufferSource, light, equipProgress, swingProgress, humanoidArm);
+    }
+
+    @ModifyExpressionValue(
+            method = {"renderArmWithItem"},
+            at = {
+                    @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;isCharged(Lnet/minecraft/world/item/ItemStack;)Z"),
+                    @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isUsingItem()Z", ordinal = 0)
+            }
+    )
+    private boolean mma$disableCrossbowPosition(boolean original) {
+        return original && !MMAClient.config().features.viewModel.staticCrossbow;
+    }
+
+    @ModifyReturnValue(
+            method = {"isChargedCrossbow"},
+            at = {@At("RETURN")}
+    )
+    private static boolean mma$ignoreChargedCrossbow(boolean original) {
+        return original && !MMAClient.config().features.viewModel.staticCrossbow;
+    }
+
+    @ModifyExpressionValue(
+            method = {"selectionUsingItemWhileHoldingBowLike"},
+            at = {@At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z",
+                    ordinal = 1
+            )}
+    )
+    private static boolean mma$ignoreChargingCrossbow(boolean original) {
+        return original && !MMAClient.config().features.viewModel.staticCrossbow;
     }
 
     @Unique
