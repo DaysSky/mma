@@ -18,10 +18,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import it.unimi.dsi.fastutil.Pair;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -55,6 +57,7 @@ public class ZenithModule {
     public static final String CHARM_TYPE_KEY = "DEPTHS_CHARM_TYPE_ROLL";
     private static final HoverControlHandler CHARM_HOVER_HANDLER = new HoverControlHandler();
     private static final Map<Long, Pair<Charm, ItemStack>> CLIPBOARD_QUEUE = new HashMap<>();
+    private static final Pattern STAT_LINE = Pattern.compile("^[+-]\\d");
     private static boolean lastCopyStatsState = false;
 
     private static boolean isCopyStateDown() {
@@ -205,7 +208,14 @@ public class ZenithModule {
         getCharm(NBTUtil.access(stack), CharmDataRegistries.getMain())
                 .ifPresent(
                         charm -> {
+                            List<Component> extraLines = List.of();
                             if (MMAClient.config().zenith.disableMonumentaLore && !MMAClient.config().mod.enableDebug) {
+                                for (int i = lines.size() - 1; i >= 1; i--) {
+                                    if (STAT_LINE.matcher(lines.get(i).getString().trim()).find()) {
+                                        extraLines = new ArrayList<>(lines.subList(i + 1, lines.size()));
+                                        break;
+                                    }
+                                }
                                 lines.subList(1, lines.size()).clear();
                             } else {
                                 lines.add(Component.empty());
@@ -235,6 +245,7 @@ public class ZenithModule {
                                                     )
                                             )
                             );
+                            lines.addAll(extraLines);
                         }
                 );
     }
