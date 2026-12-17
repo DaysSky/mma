@@ -46,6 +46,16 @@ public class LevelRendererMixin {
         }).orElse(original);
     }
 
+    @Unique
+    private boolean isHyceneaAlive() {
+        for (LerpingBossEvent boss : Minecraft.getInstance().gui.getBossOverlay().events.values()) {
+            if (boss.getName().getString().contains("Hycenea")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @WrapOperation(
             method = {"renderLevel"},
             at = {@At(
@@ -54,36 +64,31 @@ public class LevelRendererMixin {
             )}
     )
     private int modifyPlayerGlowingColor(Entity entity, Operation<Integer> original) {
-        int fallback = original.call(entity);
+        int ogColor = original.call(entity);
 
         return mma$EH.<Integer>runSafely(() -> {
-
-            // HF totem glow — self only, bypasses HP-indicator toggles.
+            // Use Hexfall totemic destruction color on self (before disable hycenea check)
+            // TODO: Add config option toggle
             if (entity == Minecraft.getInstance().player) {
                 HexfallStateTracker hexfall = MMAClient.GAME_STATE.hexfall();
-                if (hexfall != null && hexfall.totemElement != null) {
+                if ((hexfall != null) && isHyceneaAlive() && (hexfall.totemElement != null)) {
                     return Objects.equals(hexfall.totemElement, "Death") ? 9915173 : 5569364;
                 }
             }
-
+            // Use original color when hp features disabled
             if (!MMAClient.config().features.enableHpIndicators
                     || !MMAClient.config().hpIndicator.enableGlowingPlayer) {
-                return fallback;
+                return ogColor;
             }
-
+            // Use original color when in hycenea
             if (MMAClient.config().hpIndicator.disableInHycenea) {
-                for (LerpingBossEvent boss : Minecraft.getInstance().gui.getBossOverlay().events.values()) {
-                    if (boss.getName().getString().contains("Hycenea")) {
-                        return fallback;
-                    }
-                }
+                if (isHyceneaAlive()) return ogColor;
             }
-
+            // Player health color
             if (entity instanceof Player player && !player.getScoreboardName().startsWith("|npc_")) {
                 return HpIndicator.computeEntityHealthColor(player);
             }
-
-            return fallback;
-        }).orElse(fallback);
+            return ogColor;
+        }).orElse(ogColor);
     }
 }

@@ -47,7 +47,7 @@ public class GameState {
                 this.currentStateTracker.onTick();
             }
         });
-        ClientTickEvents.END_WORLD_TICK.register((EndWorldTick) mc -> {
+        ClientTickEvents.END_WORLD_TICK.register((EndWorldTick) clientLevel -> {
             if (this.currentStateTracker != null && Minecraft.getInstance().player != null) {
                 this.currentStateTracker.onWorldTick();
             }
