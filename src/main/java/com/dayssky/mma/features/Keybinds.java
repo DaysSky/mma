@@ -1,17 +1,25 @@
 package com.dayssky.mma.features;
 
 import com.dayssky.mma.MMAClient;
+import com.dayssky.mma.features.cz.ZenithModule;
 import com.dayssky.mma.util.ChatUtil;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import org.lwjgl.glfw.GLFW;
 
 public class Keybinds {
     private static final KeyMapping keyBindingMeow = new KeyMapping("key.mma.meow", Type.KEYSYM, -1, "category.mma");
     private static final KeyMapping keyBindingPS = new KeyMapping("key.mma.playerstats", Type.MOUSE, 2, "category.mma");
+
+    public static final KeyMapping copyHoveredCharmBinding = new KeyMapping("key.mma.cz_copy_stats", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, "category.mma");
+    public static final KeyMapping copyAllCharmsBinding = new KeyMapping("DUMP ALL CHARMS TEST", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, "category.mma");
+
     private static final KeyMapping togglePlayerHpIndicator = new KeyMapping("key.mma.togglePlayerHpIndicator", Type.KEYSYM, 66, "category.mma");
     private static long meowMsNext = System.currentTimeMillis();
 
@@ -19,16 +27,23 @@ public class Keybinds {
         KeyBindingHelper.registerKeyBinding(keyBindingMeow);
         KeyBindingHelper.registerKeyBinding(keyBindingPS);
         KeyBindingHelper.registerKeyBinding(togglePlayerHpIndicator);
+        KeyBindingHelper.registerKeyBinding(copyHoveredCharmBinding);
+        KeyBindingHelper.registerKeyBinding(copyAllCharmsBinding);
+
+        // Screen keybind handlers
+        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, modifiers) -> {
+                if (!copyAllCharmsBinding.matches(key, scancode)) return true;
+
+                ZenithModule.onCopyAllPressed();
+                return false;
+            });
+        });
     }
 
     public static void tick() {
-        if (keyBindingMeow.consumeClick()) {
-            onPressedMeow();
-        }
-
-        if (keyBindingPS.consumeClick()) {
-            onPressedPS();
-        }
+        if (keyBindingMeow.consumeClick()) onPressedMeow();
+        if (keyBindingPS.consumeClick()) onPressedPS();
 
         if (togglePlayerHpIndicator.consumeClick()) {
             boolean value = MMAClient.config().hpIndicator.enableGlowingPlayer = !MMAClient.config().hpIndicator.enableGlowingPlayer;
