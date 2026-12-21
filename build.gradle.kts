@@ -3,7 +3,7 @@ plugins {
     id("maven-publish")
 }
 
-version = "1.9.5+mc1.20.4"
+version = "1.9.6+mc1.20.4"
 
 group = "com.dayssky"
 
