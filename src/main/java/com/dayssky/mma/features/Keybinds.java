@@ -18,7 +18,7 @@ public class Keybinds {
     private static final KeyMapping keyBindingPS = new KeyMapping("key.mma.playerstats", Type.MOUSE, 2, "category.mma");
 
     public static final KeyMapping copyHoveredCharmBinding = new KeyMapping("key.mma.cz_copy_stats", Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, "category.mma");
-    public static final KeyMapping copyAllCharmsBinding = new KeyMapping("DUMP ALL CHARMS TEST", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, "category.mma");
+    public static final KeyMapping copyAllCharmsBinding = new KeyMapping("key.mma.cz_copy_all_stats", Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, "category.mma");
 
     private static final KeyMapping togglePlayerHpIndicator = new KeyMapping("key.mma.togglePlayerHpIndicator", Type.KEYSYM, 66, "category.mma");
     private static long meowMsNext = System.currentTimeMillis();
