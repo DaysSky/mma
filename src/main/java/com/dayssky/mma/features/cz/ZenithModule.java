@@ -13,7 +13,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.Pair;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
@@ -88,8 +87,8 @@ public class ZenithModule {
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
 
-            AtomicBoolean isCharm = checkAndAddCharm(stack, false);
-            if (isCharm.get()) added++;
+            boolean isCharm = checkAndAddCharm(stack, false);
+            if (isCharm) added++;
         }
         Minecraft.getInstance().getToasts().addToast(new SystemToast(COPIED_DATA_TOAST,
                 Component.translatable("text.mma.toast.add_charm_all_data.title", Component.literal(String.valueOf(added))),
@@ -125,25 +124,22 @@ public class ZenithModule {
         );
     }
 
-    private static AtomicBoolean checkAndAddCharm(ItemStack stack, boolean showToast) {
-        AtomicBoolean isZenithCharm = new AtomicBoolean(false);
-        getCharm(NBTUtil.access(stack), CharmDataRegistries.getMain())
-                .ifPresent(charm -> {
-                    if (!CLIPBOARD_QUEUE.containsKey(charm.getUuid())) {
-                        isZenithCharm.set(true);
-                        CLIPBOARD_QUEUE.put(charm.getUuid(), Pair.of(charm, stack.copy()));
-                        if (showToast)
-                            Minecraft.getInstance().getToasts().addToast(new SystemToast(COPIED_DATA_TOAST,
-                                    Component.translatable("text.mma.toast.add_charm_data.title"),
-                                    Component.translatable("text.mma.toast.add_charm_data.message")));
-                    } else {
-                        if (showToast)
-                            Minecraft.getInstance().getToasts().addToast(new SystemToast(SKIPPED_COPY_DATA_TOAST,
-                                    Component.translatable("text.mma.toast.add_charm_data_fail.title"),
-                                    Component.translatable("text.mma.toast.add_charm_data_fail.message")));
-                    }
-                });
-        return isZenithCharm;
+    private static boolean checkAndAddCharm(ItemStack stack, boolean showToast) {
+        Optional<Charm> charmOpt = getCharm(NBTUtil.access(stack), CharmDataRegistries.getMain());
+        if (charmOpt.isEmpty()) return false;
+
+        Charm charm = charmOpt.get();
+        boolean added = CLIPBOARD_QUEUE.putIfAbsent(charm.getUuid(), Pair.of(charm, stack.copy())) == null;
+
+        if (showToast) {
+            SystemToastId id = added ? COPIED_DATA_TOAST : SKIPPED_COPY_DATA_TOAST;
+            String prefix = added ? "text.mma.toast.add_charm_data" : "text.mma.toast.add_charm_data_fail";
+            Minecraft.getInstance().getToasts().addToast(new SystemToast(id,
+                    Component.translatable(prefix + ".title"),
+                    Component.translatable(prefix + ".message")));
+        }
+
+        return added;
     }
 
     public static Optional<Charm> getCharm(Access access, CharmDataRegistries registrySet) {

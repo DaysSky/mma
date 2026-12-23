@@ -48,9 +48,9 @@ dependencies {
 
     // Optional dependencies
     modImplementation(libs.bundles.umm)
-    modImplementation(libs.sodium)
 
     // some runtime deps to make debugging easier
+    modImplementation(libs.sodium)
     modRuntimeOnly(libs.bundles.dev)
 }
 
